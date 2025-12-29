@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Настройки профиля / Twitter Clone</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #fff; color: #0f1419; }
+        .main-container { display: flex; max-width: 1100px; margin: 0 auto; }
+        
+        /* Сайдбар навигация */
+        .sidebar { width: 250px; padding: 20px; border-right: 1px solid #eff3f4; height: 100vh; position: sticky; top: 0; }
+        .sidebar a { display: block; padding: 12px; text-decoration: none; color: #0f1419; font-size: 20px; border-radius: 99px; transition: 0.2s; }
+        .sidebar a:hover { background: #e7e7e8; }
+        .btn-tweet { background: #1d9bf0; color: white !important; font-weight: bold; text-align: center; margin-top: 20px; display: block; }
+
+        /* Контент настроек */
+        .settings-content { flex: 1; min-height: 100vh; border-right: 1px solid #eff3f4; }
+        .settings-header { padding: 15px; display: flex; align-items: center; gap: 30px; position: sticky; top: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #eff3f4; z-index: 10; }
+        .back-link { text-decoration: none; color: #000; font-size: 20px; font-weight: bold; }
+        
+        .form-section { padding: 20px; max-width: 500px; }
+        .form-section h3 { margin-top: 0; color: #0f1419; }
+        
+        /* Стилизация стандартной формы Django */
+        form p { margin-bottom: 20px; }
+        label { display: block; font-size: 14px; color: #536471; margin-bottom: 5px; }
+        input[type="text"], input[type="email"], textarea { 
+            width: 100%; padding: 12px; border: 1px solid #cfd9de; border-radius: 4px; font-size: 16px; box-sizing: border-box; 
+        }
+        input:focus { border-color: #1d9bf0; outline: none; box-shadow: 0 0 0 1px #1d9bf0; }
+        .helptext { display: block; font-size: 12px; color: #536471; margin-top: 5px; }
+
+        .save-btn { background: #000; color: #fff; border: none; padding: 10px 24px; border-radius: 99px; font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.2s; float: right; }
+        .save-btn:hover { background: #272c30; }
+
+        /* Опасная зона */
+        .danger-zone { margin-top: 100px; padding: 20px; border-top: 1px solid #eff3f4; }
+        .danger-title { color: #f4212e; font-weight: bold; margin-bottom: 10px; }
+        .delete-link { color: #f4212e; text-decoration: none; font-size: 14px; display: inline-block; padding: 10px; border: 1px solid #f4212e; border-radius: 99px; transition: 0.2s; }
+        .delete-link:hover { background: rgba(244, 33, 46, 0.1); }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- Левая навигация -->
+    <div class="sidebar">
+        <h2 style="color:#1d9bf0; padding-left:12px;">🐦</h2>
+        <a href="{% url 'feed' %}">🏠 Главная</a>
+        <a href="{% url 'notifications' %}">🔔 Уведомления</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'profile' user.username %}">👤 Профиль</a>
+            <a href="{% url 'edit_profile' %}" style="font-weight: bold; background: #e7e7e8;">⚙️ Настройки</a>
+            <a href="{% url 'create_post' %}" class="btn-tweet">Твитнуть</a>
+        {% endif %}
+    </div>
+
+    <!-- Область настроек -->
+    <div class="settings-content">
+        <div class="settings-header">
+            <a href="{% url 'profile' user.username %}" class="back-link">←</a>
+            <h2 style="margin:0; font-size:20px;">Изменить профиль</h2>
+        </div>
+
+        <div class="form-section">
+            <form method="post">
+                {% csrf_token %}
+                
+                <!-- Мы вручную стилизуем поля для красоты -->
+                {% for field in form %}
+                    <p>
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <span class="helptext">{{ field.help_text }}</span>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <span style="color: red; font-size: 12px;">{{ error }}</span>
+                        {% endfor %}
+                    </p>
+                {% endfor %}
+
+                <button type="submit" class="save-btn">Сохранить</button>
+            </form>
+        </div>
+
+        <div class="danger-zone">
+            <div class="danger-title">Удаление аккаунта</div>
+            <p style="color: #536471; font-size: 14px;">Это действие приведет к безвозвратному удалению всех ваших данных, постов и медиафайлов.</p>
+            <a href="{% url 'delete_account' %}" class="delete-link">Удалить аккаунт и данные</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

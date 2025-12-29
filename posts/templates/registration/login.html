@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход - Twitter Clone</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0; }
+        .login-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 300px; }
+        h2 { text-align: center; color: #1da1f2; }
+        form { display: flex; flex-direction: column; }
+        input { margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        button { background-color: #1da1f2; color: white; border: none; padding: 10px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #1a91da; }
+        .back { text-align: center; display: block; margin-top: 15px; color: #657786; text-decoration: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2>Войти в Twitter</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Войти</button>
+        </form>
+        <a href="{% url 'feed' %}" class="back">Назад в ленту</a>
+    </div>
+</body>
+</html>

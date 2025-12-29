@@ -1,0 +1,11 @@
+<div style="max-width: 500px; margin: 50px auto; font-family: sans-serif;">
+    <h2>Что происходит?</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <textarea name="content" style="width:100%; height:150px; font-size:18px; border:1px solid #ddd; border-radius:10px; padding:10px;" required></textarea><br><br>
+        <input type="file" name="image" accept="image/*"> Фото<br><br>
+        <input type="file" name="video" accept="video/*"> Видео<br><br>
+        <button type="submit" style="background:#1d9bf0; color:white; border:none; padding:10px 30px; border-radius:20px; font-weight:bold; cursor:pointer;">Твитнуть</button>
+        <a href="{% url 'feed' %}" style="margin-left:20px; color:gray; text-decoration:none;">Отмена</a>
+    </form>
+</div>

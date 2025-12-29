@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@{{ user_profile.username }} / Twitter Clone</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #fff; color: #0f1419; }
+        .container { display: flex; max-width: 1000px; margin: 0 auto; }
+        
+        /* Сайдбар */
+        .sidebar { width: 250px; padding: 20px; border-right: 1px solid #eff3f4; height: 100vh; position: sticky; top: 0; }
+        .sidebar a { display: block; padding: 12px; text-decoration: none; color: #0f1419; font-size: 19px; border-radius: 99px; transition: 0.2s; }
+        .sidebar a:hover { background: #e7e7e8; }
+        .btn-tweet { background: #1d9bf0; color: white !important; font-weight: bold; text-align: center; margin-top: 20px; }
+
+        /* Основной контент */
+        .main-content { flex: 1; border-right: 1px solid #eff3f4; min-height: 100vh; }
+        
+        /* Шапка профиля */
+        .profile-header { padding: 5px 15px; display: flex; align-items: center; gap: 30px; position: sticky; top: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); z-index: 2; }
+        .back-btn { text-decoration: none; color: #000; font-size: 20px; }
+        
+        .banner { background: #cfd9de; height: 200px; width: 100%; }
+        
+        .profile-info { padding: 15px; position: relative; }
+        .avatar-circle { width: 130px; height: 130px; background: #000; border: 4px solid #fff; border-radius: 50%; position: absolute; top: -75px; left: 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 40px; font-weight: bold; }
+        
+        .edit-profile-btn { float: right; border: 1px solid #cfd9de; padding: 8px 16px; border-radius: 99px; text-decoration: none; color: #000; font-weight: bold; font-size: 14px; margin-top: 10px; }
+        .edit-profile-btn:hover { background: #e7e7e8; }
+
+        .user-details { margin-top: 60px; }
+        .user-details h2 { margin: 0; font-size: 20px; }
+        .user-details span { color: #536471; }
+        .bio { margin: 15px 0; font-size: 15px; }
+        .stats { display: flex; gap: 20px; color: #536471; font-size: 14px; }
+        .stats b { color: #0f1419; }
+
+        /* Лента постов */
+        .tabs { display: flex; border-bottom: 1px solid #eff3f4; margin-top: 20px; }
+        .tab { flex: 1; text-align: center; padding: 15px; font-weight: bold; border-bottom: 4px solid #1d9bf0; }
+
+        .post { padding: 15px; border-bottom: 1px solid #eff3f4; display: flex; gap: 12px; }
+        .post:hover { background: rgba(0,0,0,0.03); }
+        .post-content { flex: 1; }
+        .post-content b { color: #0f1419; }
+        .post-text { margin: 5px 0; line-height: 1.4; }
+        .post-media { width: 100%; border-radius: 15px; margin-top: 10px; border: 1px solid #eff3f4; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Левое меню -->
+    <div class="sidebar">
+        <h2 style="color:#1d9bf0; padding-left:12px;">🐦</h2>
+        <a href="{% url 'feed' %}">🏠 Главная</a>
+        <a href="#">🔔 Уведомления</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'profile' user.username %}" style="font-weight: bold;">👤 Профиль</a>
+            <a href="{% url 'create_post' %}" class="btn-tweet">Твитнуть</a>
+        {% endif %}
+    </div>
+
+    <!-- Контент профиля -->
+    <div class="main-content">
+        <div class="profile-header">
+            <a href="{% url 'feed' %}" class="back-btn">←</a>
+            <div>
+                <h2 style="margin:0; font-size:18px;">{{ user_profile.first_name|default:user_profile.username }}</h2>
+                <small style="color:#536471;">{{ posts.count }} постов</small>
+            </div>
+        </div>
+
+        <div class="banner"></div>
+
+        <div class="profile-info">
+            <div class="avatar-circle">
+                {{ user_profile.username|slice:":1"|upper }}
+            </div>
+
+            {% if user.is_authenticated and user.id == user_profile.id %}
+                <a href="{% url 'edit_profile' %}" class="edit-profile-btn">Изменить профиль</a>
+            {% endif %}
+
+            <div class="user-details">
+                <h2>{{ user_profile.first_name }} {{ user_profile.last_name }}</h2>
+                <span>@{{ user_profile.username }}</span>
+                
+                <div class="bio">
+                    Добро пожаловать в мой профиль на Twitter Clone 2025!
+                </div>
+
+                <div class="stats">
+                    <span><b>{{ user_profile.posts.count }}</b> Постов</span>
+                    <span><b>{{ user_profile.liked_posts.count }}</b> Лайков</span>
+                    <span>Регистрация: {{ user_profile.date_joined|date:"M Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab">Посты</div>
+        </div>
+
+        <!-- Лента постов пользователя -->
+        <div class="user-posts">
+            {% for post in posts %}
+                <div class="post">
+                    <div style="width:48px; height:48px; background:#cfd9de; border-radius:50%;"></div>
+                    <div class="post-content">
+                        <b>{{ post.author.username }}</b> <small style="color:#536471;">· {{ post.created_at|date:"d M" }}</small>
+                        <div class="post-text">{{ post.content }}</div>
+                        
+                        {% if post.image %}
+                            <img src="{{ post.image.url }}" class="post-media">
+                        {% endif %}
+                        
+                        {% if post.video %}
+                            <video src="{{ post.video.url }}" class="post-media" controls></video>
+                        {% endif %}
+
+                        <div style="margin-top:10px; color:#536471; font-size:14px;">
+                            💬 {{ post.comments.count }} &nbsp;&nbsp;&nbsp; ❤️ {{ post.likes.count }}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p style="text-align:center; padding:40px; color:#536471;">У этого пользователя пока нет постов.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

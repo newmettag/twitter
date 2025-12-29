@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Уведомления / Twitter Clone</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #fff; color: #0f1419; }
+        .main { display: flex; max-width: 1100px; margin: 0 auto; }
+        
+        /* Сайдбар (такой же как в ленте) */
+        .sidebar { width: 250px; padding: 20px; border-right: 1px solid #eff3f4; height: 100vh; position: sticky; top: 0; }
+        .sidebar a { display: block; padding: 12px; text-decoration: none; color: #0f1419; font-size: 20px; border-radius: 99px; transition: 0.2s; }
+        .sidebar a:hover { background: #e7e7e8; }
+        .btn { background: #1d9bf0; color: white; padding: 10px 20px; border-radius: 99px; text-decoration: none; border: none; font-weight: bold; cursor: pointer; display: block; text-align: center; margin-top: 20px; }
+
+        /* Контент уведомлений */
+        .content { flex: 1; border-right: 1px solid #eff3f4; min-height: 100vh; }
+        .header { padding: 15px; position: sticky; top: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #eff3f4; z-index: 10; }
+        .header h2 { margin: 0; font-size: 20px; }
+
+        /* Элемент уведомления */
+        .notification { padding: 15px; border-bottom: 1px solid #eff3f4; display: flex; gap: 15px; transition: 0.2s; cursor: pointer; text-decoration: none; color: inherit; }
+        .notification:hover { background: rgba(0,0,0,0.02); }
+        .notif-icon { font-size: 24px; width: 40px; text-align: center; }
+        .notif-content { flex: 1; }
+        .notif-user-avatar { width: 32px; height: 32px; background: #cfd9de; border-radius: 50%; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .notif-text { font-size: 15px; line-height: 1.4; margin: 0; }
+        .notif-post-preview { color: #536471; margin-top: 8px; font-size: 15px; }
+        .notif-time { color: #536471; font-size: 13px; margin-top: 5px; display: block; }
+        
+        .unread { background-color: #f7f9f9; border-left: 4px solid #1d9bf0; }
+        
+        .icon-like { color: #f4212e; }
+        .icon-comment { color: #1d9bf0; }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <!-- Боковая панель -->
+        <div class="sidebar">
+            <h2 style="color:#1d9bf0; padding-left:12px;">🐦</h2>
+            <a href="{% url 'feed' %}">🏠 Главная</a>
+            <a href="{% url 'notifications' %}" style="font-weight: bold;">🔔 Уведомления</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' user.username %}">👤 Профиль</a>
+                <a href="{% url 'create_post' %}" class="btn">Твитнуть</a>
+            {% endif %}
+        </div>
+
+        <!-- Основная часть -->
+        <div class="content">
+            <div class="header">
+                <h2>Уведомления</h2>
+            </div>
+
+            {% for n in notifications %}
+                <a href="{% url 'feed' %}" class="notification {% if not n.is_read %}unread{% endif %}">
+                    <div class="notif-icon">
+                        {% if n.notification_type == 'L' %}
+                            <span class="icon-like">❤️</span>
+                        {% else %}
+                            <span class="icon-comment">💬</span>
+                        {% endif %}
+                    </div>
+                    <div class="notif-content">
+                        <div class="notif-user-avatar">{{ n.sender.username|slice:":1"|upper }}</div>
+                        <p class="notif-text">
+                            <strong>{{ n.sender.username }}</strong> 
+                            {% if n.notification_type == 'L' %}
+                                лайкнул(а) ваш твит
+                            {% else %}
+                                ответил(а) на ваш твит
+                            {% endif %}
+                        </p>
+                        <div class="notif-post-preview">{{ n.post.content|truncatechars:100 }}</div>
+                        <span class="notif-time">{{ n.created_at|date:"d M H:i" }}</span>
+                    </div>
+                </a>
+            {% empty %}
+                <div style="padding: 40px; text-align: center; color: #536471;">
+                    <h3>Здесь пока ничего нет</h3>
+                    <p>Когда кто-то лайкнет ваш пост или ответит вам, вы увидите это здесь.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
